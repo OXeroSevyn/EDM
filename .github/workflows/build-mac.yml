@@ -1,0 +1,35 @@
+name: Build macOS DMG
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-env: '3.10'
+        python-version: '3.10'
+
+    - name: Install system dependencies
+      run: |
+        brew install p7zip
+
+    - name: Run build script
+      run: |
+        chmod +x mac/build_mac.sh
+        ./mac/build_mac.sh
+
+    - name: Upload DMG Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: EDM-macOS-DMG
+        path: mac_out/EDM.dmg
